@@ -285,7 +285,7 @@ function update!(system)
             end
         end
 
-        d_theta = 1/relax_time * asin(cross_prod) * dt + sqrt(2 * dr * dt) * randn(system.rng)
+        d_theta = 1/relax_time * cross_prod * dt + sqrt(2 * dr * dt) * randn(system.rng)
         state.pol[ring_id] += d_theta
     end
 end

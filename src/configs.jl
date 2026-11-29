@@ -534,6 +534,27 @@ function HarmTruncCfg{T}(; k_rep, k_atr, dist_eq, dist_max) where {T<:Number}
     HarmTruncCfg{T}(T(k_rep), T(k_atr), T(dist_eq), T(dist_max))
 end
 
+function Base.show(io::IO, cfg::HarmTruncCfg)
+    show(io, HarmTruncCfg)
+    print(io, "(; ")
+    for (i, name) in enumerate(fieldnames(typeof(cfg)))
+        i > 1 && print(io, ", ")
+        print(io, name, '=')
+        show(io, getfield(cfg, name))
+    end
+    print(io, ')')
+end
+
+function Base.show(io::IO, ::MIME"text/plain", cfg::HarmTruncCfg)
+    get(io, :compact, false) && return show(io, cfg)
+
+    print(io, "HarmTruncCfg")
+    for name in fieldnames(typeof(cfg))
+        print(io, "\n  ", name, " = ")
+        show(io, getfield(cfg, name))
+    end
+end
+
 function potential_force(dr, dist, potential::HarmTruncCfg)
     if dist > potential.dist_max
         return zero(dr)

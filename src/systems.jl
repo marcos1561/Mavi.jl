@@ -75,6 +75,40 @@ struct System{T, ND, NT,
     type::SysT
     rng::RNGT
 end
+
+function Base.show(io::IO, system::System{T, ND}) where {T, ND}
+    time_info = system.time_info
+    print(io, "System(", nameof(typeof(system.type)), ", ", ND, "D, active_particles=",
+        get_num_total_particles(system), ", time=", time_info.time, ", steps=", time_info.num_steps, ')')
+end
+
+function Base.show(io::IO, ::MIME"text/plain", system::System)
+    show(io, system)
+    get(io, :compact, false) && return
+
+    space_cfg = system.space_cfg
+    int_cfg = system.int_cfg
+    print(io,
+        "\n  state = ", nameof(typeof(system.state)),
+        "\n  active entities = ", length(get_entities_ids(system)),
+        "\n  dynamics = ", nameof(typeof(system.dynamic_cfg)),
+        "\n  geometry = ", nameof(typeof(space_cfg.geometry_cfg)),
+        "\n  walls = ", nameof(typeof(space_cfg.wall_type)),
+        "\n  integration = ", nameof(typeof(int_cfg)),
+    )
+    if int_cfg isa IntCfg
+        print(io, "(dt=", int_cfg.dt, ", device=", nameof(typeof(int_cfg.device)), ')')
+    end
+
+    print(io, "\n  chunks = ")
+    chunks = system.chunks
+    if chunks === nothing
+        print(io, "none")
+    else
+        print(io, chunks.num_cols, " × ", chunks.num_rows)
+    end
+end
+
 function System(;state::State{ND, T}, space_cfg, dynamic_cfg, int_cfg, 
     chunks=nothing, info=nothing, debug_info=nothing, time_info=nothing, 
     sys_type=:standard, rng=nothing) where {ND, T}

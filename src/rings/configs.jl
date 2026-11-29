@@ -102,9 +102,21 @@ Rings configurations.
     Numerical type used. By default, it is automatically calculated using the parameters types. 
 """
 function RingsCfg(;
-    p0, relax_time, vo, mobility, rot_diff, k_area, k_spring, l_spring, 
-    interaction_finder, num_particles=-1, NumType=nothing,
+    relax_time, vo, mobility, rot_diff, k_area, k_spring, l_spring, 
+    interaction_finder, p0=nothing, area0=nothing, num_particles=-1, NumType=nothing,
     )
+    if p0 === nothing && area0 === nothing
+        throw(ArgumentError("Both `p0` and `area0` are `nothing`. Provide exactly one of them."))
+    end
+    if p0 !== nothing && area0 !== nothing
+        throw(ArgumentError("Both `p0` and `area0` are defined. Provide exactly one of them."))
+    end
+    if p0 === nothing && num_particles == -1
+        throw(ArgumentError("When using `area0`, you also need to provide `num_particles`."))
+    end
+
+    p0 = p0 === nothing ? get_p0(num_particles, l_spring, area0) : p0
+
     args = (p0, relax_time, vo, mobility, rot_diff, k_area, k_spring, l_spring)
     
     num_types = maximum([length(arg) for arg in args])
@@ -157,6 +169,29 @@ function RingsCfg(cfg::RingsCfg, num_particles)
         interaction_finder=cfg.interaction_finder,
         num_particles=num_particles,
     )
+end
+
+function Base.show(io::IO, cfg::RingsCfg)
+    show(io, RingsCfg)
+    print(io, "(; ")
+    separator = ""
+    for name in fieldnames(typeof(cfg))
+        name === :num_types && continue
+        print(io, separator, name, '=')
+        show(io, getfield(cfg, name))
+        separator = ", "
+    end
+    print(io, ')')
+end
+
+function Base.show(io::IO, ::MIME"text/plain", cfg::RingsCfg)
+    get(io, :compact, false) && return show(io, cfg)
+
+    print(io, "RingsCfg")
+    for name in fieldnames(typeof(cfg))
+        print(io, "\n  ", name, " = ")
+        show(io, getfield(cfg, name))
+    end
 end
 
 function MaviCfg.maximum_interaction_distance(dynamic_cfg::RingsCfg)
@@ -231,6 +266,7 @@ Returns the equilibrium area of the area force for
 the given number of particles, taking into account `p0`.
 """
 get_area0(num_particles, l_spring, p0) = (num_particles * l_spring / p0)^2
+get_p0(num_particles, l_spring, area0) = num_particles * l_spring / sqrt(area0)
 
 function get_area0(dynamic_cfg::RingsCfg{U, T, I}, type=nothing) where {U, T, I}
     num_particles = ring_num_particles(dynamic_cfg, type)
