@@ -6,6 +6,7 @@ export DelayedCfg, ManyColsCfg
 export CartesianProdVals, VectorVals, CurveVals, EnsembleValues
 export get_all_exp_value, get_exp_value, indices_with_fixed, get_exp_range, add_exp_values!, ensemble_get_system_func
 export load_data
+export MaxStepCfg
 
 using Serialization, JSON3, Setfield, DataStructures, Dates
 using Base.Threads
@@ -881,5 +882,6 @@ function load_experiment_batch_values(root)
 end
 
 include("collectors/field_quantities.jl")
+include("collectors/max_step.jl")
 
 end # Collectors

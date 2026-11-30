@@ -228,6 +228,13 @@ include("init_states.jl")
 include("serder.jl")
 # include("collectors.jl")
 
+function Mavi.Experiments.max_step_particle_key(state::RingsState, particle_id)
+    ids = state.rings_ids
+    ring_id = States.get_ring_id(state, particle_id)
+    generation = ids isa States.VarRingsIds ? ids.uids[ring_id] : 0
+    return (particle_id, generation)
+end
+
 # =
 # Rings System
 # = 
