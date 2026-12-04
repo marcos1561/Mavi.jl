@@ -240,6 +240,9 @@ end
 mv_states.update_ids!(state::RingsState) = calc_active_ids!(state.rings_ids, state)
 
 mv_states.get_entities_ids(state::RingsState) = get_rings_ids(state.rings_ids)
+mv_states.get_entity_uid(state::RingsState, id) = get_ring_uid(state.rings_ids, id)
+get_ring_uid(ids::VarRingsIds, id) = ids.uids[id]
+get_ring_uid(ids::FixRingsIds, id) = id
 # mv_states.get_particles_ids(state::RingsState) = mv_states.get_ids(state.rings_ids)
 # mv_states.get_particles_pos(state) = get_entities_pos(state, state.part_ids)
 # mv_states.get_num_total_particles(state::RingsState) = mv_states.get_num(state.rings_ids)

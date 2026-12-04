@@ -72,6 +72,36 @@ end
 
 get_quantity_shape(q_cfg::PolCfg, system) = (1,)
 
+"""
+    UidCfg()
+
+Collect persistent entity IDs under the default name `"uid"`. Values are stored
+as `Int` in an array of size `(1, max_num_entities, num_collects)`, aligned with
+the other quantities and `col.state.ids`. Only the first
+`col.state.num_entities[k]` entities of sample `k` are valid.
+
+For variable-population rings, record `rings_ids.uids` so that a reused ring
+index receives a different ID. For fixed populations, use the entity index.
+Other variable-population states must implement `Mavi.States.get_entity_uid`.
+"""
+struct UidCfg <: FieldQuantityCfg end
+get_default_name(::Type{UidCfg}) = "uid"
+get_quantity_shape(::UidCfg, system) = (1,)
+
+function get_quantity_state(q_cfg::UidCfg, max_num_entities, num_collects, NumT, system)
+    return Array{Int, 3}(undef, 1, max_num_entities, num_collects)
+end
+
+function collect_quantity(::UidCfg, q_state, state, valid_entities_ids, collect_flag, system)
+    if !collect_flag
+        return
+    end
+
+    for (idx, i) in enumerate(valid_entities_ids)
+        q_state[1, idx, state.current_id] = Mavi.States.get_entity_uid(system.state, i)
+    end
+end
+
 # ==
 # Field Quantities
 # ==

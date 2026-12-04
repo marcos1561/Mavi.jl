@@ -8,7 +8,7 @@ export SecondLawState, SelfPropelledState, State
 export 
     ActiveState, get_particles_ids, get_particle_type, get_entity_type, update_ids!, is_variable_number,
     get_particles_state, get_entities_ids, get_entities_pos, get_particles_pos, get_entity_pos, get_particle_pos,
-    get_num_total_particles, get_num_total_entities,
+    get_num_total_particles, get_num_total_entities, get_entity_uid,
     add_force_to_entity!
 export get_movable_objects
 
@@ -153,6 +153,13 @@ update_ids!(state) = update_part_ids!(get_ids_obj(state))
 
 get_particles_ids(state) = get_ids(get_ids_obj(state))
 get_entities_ids(state) = get_particles_ids(state)
+
+"Return a persistent entity ID; variable-population states must implement UID tracking."
+function get_entity_uid(state, id)
+    is_variable_number(state) &&
+        throw(ArgumentError("unique entity IDs are not implemented for $(typeof(state))"))
+    return id
+end
 
 get_num_total_particles(state) = get_num(get_ids_obj(state))
 get_num_total_entities(state) = get_num_total_entities(state)
