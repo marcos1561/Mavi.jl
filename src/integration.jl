@@ -535,7 +535,7 @@ function update_szabo!(system::System)
 
         vel = vo * pol + mu * forces[i]
         
-        speed = sqrt(sum(abs, vel))
+        speed = sqrt(sum(abs2, vel))
     
         if speed > 0
             cross_prod = (pol.x * vel.y - pol.y * vel.x) / speed 
